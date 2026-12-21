@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pusat Bahasa Melayu</title>
+<!-- ===== FILL THESE TWO VALUES ONLY (see HOW_TO_SET_UP.md) =====
+     Leave both empty and the hub still works, but saves on THIS device only. -->
+<script>
+window.HUB_CONFIG = {
+  SUPABASE_URL: "https://xyrgrgtppurhscmzyjzx.supabase.co",       // e.g. https://abcdxyz.supabase.co
+  SUPABASE_ANON_KEY: "sb_publishable_qlgznwkZPQJs0zNDh4GMtw_TwqVbyaN"   // the PUBLIC publishable/anon key only. NEVER the secret/service key.
+};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{font-size:100%}
+body{margin:0;font-family:'Lexend',system-ui,sans-serif;background:linear-gradient(180deg,#eef2ff,#fff 520px);color:#0f172a;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+#hdr{position:fixed;top:0;left:0;right:0;height:56px;z-index:50;display:none;align-items:center;justify-content:space-between;padding:0 14px;background:#1e1b4b;color:#fff;box-shadow:0 4px 16px -6px rgba(0,0,0,.5)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}.logo span{font-size:24px}
+.pills{display:flex;align-items:center;gap:6px}
+.pill{background:rgba(255,255,255,.14);border-radius:99px;padding:5px 11px;font-weight:600;font-size:12.5px;white-space:nowrap;color:#fff;border:0}
+.pill.warn{background:#fde047;color:#713f12}
+#main{padding:72px 12px 100px;max-width:1100px;margin:0 auto}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;display:none;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px -10px rgba(15,23,42,.35);border-radius:20px 20px 0 0}
+#nav button{flex:1;border:0;background:none;font-size:11.5px;font-weight:600;color:#475569;padding:4px 2px;border-radius:12px}
+#nav button b{display:block;font-size:21px;font-weight:400}
+#nav button.on{background:#e0e7ff;color:#3730a3}
+.card{background:#fff;border:2px solid #e8edf5;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 6px 16px -10px rgba(15,23,42,.25)}
+.h{font-size:18px;font-weight:700;margin:0 0 8px}.sub{font-size:13px;color:#64748b}
+.sec{font-weight:700;font-size:18px;color:#312e81;margin:8px 4px 10px;display:flex;align-items:center;gap:10px}.sec:after{content:'';flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,#c7d2fe,transparent)}
+.btn{font-size:14px;border:2px solid #cbd5e1;background:#f1f5f9;color:#0f172a;border-radius:13px;padding:8px 13px;margin:3px 3px 3px 0;box-shadow:0 3px 0 #cbd5e1;font-weight:500}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #cbd5e1}
+.btn.pri{background:#4f46e5;border-color:#3730a3;color:#fff;box-shadow:0 3px 0 #3730a3}
+.btn.warn{background:#fffbeb;border-color:#fcd34d;color:#92400e;box-shadow:0 3px 0 #fcd34d}
+.btn.sel{background:#e0e7ff;border-color:#6366f1;color:#3730a3;font-weight:600}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.in{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:2px solid #cbd5e1;border-radius:12px;margin:4px 0 10px;background:#fff}
+.chip{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:99px;border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;margin:0 4px 4px 0;font-weight:600}
+.chip.amb{background:#fffbeb;border-color:#fde68a;color:#92400e}.chip.red{background:#fff1f2;border-color:#fecdd3;color:#9f1239}.chip.grn{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.ul{margin:4px 0 0 18px;padding:0;font-size:14px;color:#334155;line-height:1.75}
+.bar{height:12px;border-radius:99px;background:#e2e8f0;overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#6366f1,#a855f7)}.bar.red>i{background:#f43f5e}.bar.grn>i{background:linear-gradient(90deg,#10b981,#14b8a6)}
+.msg{font-size:13px;padding:8px 10px;border-radius:10px;margin:6px 0;display:none}.msg.err{display:block;background:#fff1f2;color:#9f1239;border:1px solid #fecdd3}.msg.ok{display:block;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.al{display:inline-block;min-width:44px;text-align:center;font-weight:700;border-radius:10px;padding:2px 8px;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:620px){.two{grid-template-columns:1fr}}
+.hero{display:grid;grid-template-columns:1fr;gap:14px;background:linear-gradient(135deg,#312e81,#6d28d9 55%,#db2777);color:#fff;border-radius:26px;padding:20px;margin-bottom:16px;box-shadow:0 18px 36px -16px #4c1d95}
+.hrow{display:flex;align-items:center;gap:12px}.mascot{width:60px;height:60px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;flex:none}
+.hi{font-size:26px;font-weight:700}.hs{font-size:14px;opacity:.92}
+.hside{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ring{--p:0;width:112px;height:112px;border-radius:50%;background:conic-gradient(#fde047 calc(var(--p)*1%),rgba(255,255,255,.22) 0);display:flex;align-items:center;justify-content:center;flex:none}
+.ring>div{width:86px;height:86px;border-radius:50%;background:#3b1d8a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.ring b{font-size:21px}.ring span{font-size:10.5px;opacity:.85;max-width:70px;line-height:1.2}
+.mini{display:flex;flex-direction:column;gap:7px;font-size:14px}.mini>div{background:rgba(255,255,255,.16);border-radius:13px;padding:7px 13px}
+@media(min-width:820px){.hero{grid-template-columns:1fr auto;padding:26px 32px}}
+.task{display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid #e0e7ff;background:#f8faff;border-radius:16px;margin-bottom:9px;cursor:pointer;width:100%;text-align:left}
+.task.done{background:#ecfdf5;border-color:#a7f3d0}.task b{font-size:15px}.task .n{width:34px;height:34px;border-radius:50%;background:#4f46e5;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}.task.done .n{background:#10b981}
+.tile{border:2px solid var(--c);border-radius:20px;background:#fff;padding:14px;position:relative;overflow:hidden}
+.tile .ic{font-size:30px}.tile .nm{font-weight:700;font-size:16px;margin:2px 0}
+.tile:before{content:'';position:absolute;left:0;top:0;right:0;height:6px;background:var(--c)}
+.badge{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #e2e8f0;border-radius:12px;font-size:13px}.badge.off{opacity:.4;filter:grayscale(1)}.badge b{font-size:22px;font-weight:400}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}.tbl th,.tbl td{padding:6px 5px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}.tbl tr.click{cursor:pointer}.tbl tr.click:hover{background:#f5f7ff}
+.fl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#appwrap{position:fixed;top:56px;left:0;right:0;bottom:0;z-index:48;display:none;flex-direction:column;background:#fff}
+#appbar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#eef2ff;border-bottom:2px solid #c7d2fe;flex-wrap:wrap}
+#appbar .t{font-weight:700;font-size:14px}
+#appfr{flex:1;width:100%;border:0;background:#fff}
+#login{position:fixed;inset:0;z-index:70;background:linear-gradient(160deg,#eef2ff,#fdf2f8 60%,#fff);overflow:auto;padding:18px 12px;display:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#0f172a;color:#fff;font-size:13px;padding:9px 14px;border-radius:12px;z-index:95;display:none;max-width:90%}
+.flip{min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;font-size:22px}
+.noprint{}
+@media print{#hdr,#nav,.noprint,#appwrap,#toast{display:none!important}body{background:#fff}#main{padding:0}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="hdr">
+    <div class="logo"><span>🦉</span><b>Pusat Bahasa Melayu</b></div>
+    <div class="pills"><span id="pStr" class="pill">🔥 0</span><span id="pXp" class="pill">⭐ 0 XP</span><span id="pSync" class="pill"></span>
+      <button class="pill" data-act="fsdn" title="Kecil">A-</button><button class="pill" data-act="fsup" title="Besar">A+</button><button class="pill" data-act="logout" title="Log keluar">🚪</button></div>
+  </div>
+  <div id="login"></div>
+  <div id="main"></div>
+  <div id="appwrap"><div id="appbar"></div><iframe id="appfr" title="Aplikasi latihan" allow="autoplay"></iframe></div>
+  <div id="nav">
+    <button data-go="home"><b>🏠</b>Pusat</button><button data-go="dash"><b>📊</b>Papan</button><button data-go="fix"><b>🎯</b>Betulkan</button><button data-go="mock"><b>📝</b>Mock</button><button data-go="words"><b>📒</b>Kata</button><button data-go="parent"><b>👪</b>Ibu Bapa</button>
+  </div>
+  <div id="toast"></div>
+</div>
+<script>
+(function () {
+'use strict';
+/* ====================================================================
+   PUSAT BAHASA MELAYU - hub that sits on top of 7 unedited app files.
+   It never changes the apps. It (1) opens each app inside a frame in
+   device-only mode, (2) reads the scores each app saves on the device,
+   (3) copies them into ONE cloud account so the dashboard sees all 7.
+   ==================================================================== */
+const CFG = window.HUB_CONFIG || {};
+const SB = String(CFG.SUPABASE_URL || '').replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
+const KEY = String(CFG.SUPABASE_ANON_KEY || '').trim();
+const CLOUD = /^https:\/\//.test(SB) && KEY.length > 20 && !/^sb_secret_/.test(KEY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const slug = n => String(n).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '') || 'murid';
+const sgDay = d => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' });
+const fmt = d => new Date(d).toLocaleString('en-GB', { timeZone: 'Asia/Singapore', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const alOf = p => p >= 90 ? 1 : p >= 85 ? 2 : p >= 80 ? 3 : p >= 75 ? 4 : p >= 65 ? 5 : p >= 45 ? 6 : p >= 20 ? 7 : 8;
+const AL_COL = ['', '#047857', '#059669', '#10b981', '#65a30d', '#ca8a04', '#ea580c', '#dc2626', '#9f1239'];
+const alChip = al => al ? `<span class="al" style="background:${AL_COL[al]}">AL${al}</span>` : '-';
+const LVN = { p3: 'Darjah 3', p4: 'Darjah 4', p5: 'Darjah 5', p6: 'Darjah 6' };
+async function sha(s) {
+  try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); }
+  catch (e) { let h = 5381; for (const c of s) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return 'x' + (h >>> 0).toString(16); }
+}
+function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2800); }
+
+/* ---------- the 7 apps (file names exactly as you saved them) ---------- */
+const GKCLS = { n: 'Kata Nama', k: 'Kata Kerja', a: 'Kata Adjektif', h: 'Kata Hubung', s: 'Kata Sendi Nama', g: 'Kata Ganti Nama', b: 'Penjodoh Bilangan', t: 'Kata Tugas Lain' };
+const FDCLS = { r: 'Di rumah', s: 'Di sekolah', k: 'Di kedai', j: 'Bersama jiran', t: 'Meminta bantuan', m: 'Meminta maaf', h: 'Berterima kasih', a: 'Mengajak', n: 'Menasihati' };
+const KF1CLS = { D: 'Butiran', I: 'Inferens', U: 'Isi Utama', M: 'Maksud Kata', R: 'Rujukan Kata' };
+const KF2TY = { det: 'Cari Maklumat', kira: 'Kira (wang, masa, tarikh)', ban: 'Banding', tuj: 'Tujuan & Rumusan', mak: 'Makna Perkataan', dua: 'Pilih Dua Perkara' };
+const KF2CCLS = { 1: 'Butiran (Apakah)', 2: 'Sebab (Mengapakah)', 3: 'Pesanan / cara / tindakan', 4: 'Dua bukti', 5: 'Sifat / kesan / pendapat', 6: 'Aplikasi & nilai', 7: 'Kosa kata seerti' };
+const APPS = [
+  { id: 'prb', name: 'Peribahasa', ico: '📜', col: '#7c3aed', file: 'moe_peribahasa_interaktif.html', ses: 'prb_session', att: 'prb_c_', desc: '60 peribahasa P3–P6' },
+  { id: 'imb', name: 'Imbuhan', ico: '🧩', col: '#2563eb', file: 'latihan_interaktif_imbuhan_darjah_5.html', ses: 'imb6_session', att: 'imb6_attempts_', desc: 'meN-, ber-, di-, ter-…' },
+  { id: 'gk', name: 'Golongan Kata', ico: '🦊', col: '#059669', file: 'golongan_kata_interaktif.html', ses: 'gk_session', att: 'gk_attempts_', map: GKCLS, desc: 'Kata nama, kerja, adjektif…' },
+  { id: 'fd', name: 'Frasa Dialog', ico: '💬', col: '#ea580c', file: 'frasa_dialog_interaktif.html', ses: 'fd_session', att: 'fd_attempts_', map: FDCLS, desc: 'Dialog harian' },
+  { id: 'kf1', name: 'Kefahaman 1: Petikan', ico: '📖', col: '#0d9488', file: 'kefahaman_1_interaktif.html', ses: 'kf1_session', att: 'kf1_attempts_', map: KF1CLS, desc: 'Petikan & soalan pilihan' },
+  { id: 'kf2g', name: 'Kefahaman 2: Grafik', ico: '📊', col: '#db2777', file: 'kefahaman_2_grafik_interaktif.html', ses: 'kf2_session', att: 'kf2_attempts_', map: KF2TY, desc: 'Rangsangan grafik' },
+  { id: 'kf2c', name: 'Kefahaman 2: Cerita', ico: '📚', col: '#ca8a04', file: 'kefahaman_2_cerita_interaktif.html', ses: 'kf2c_session', att: 'kf2c_attempts_', map: KF2CCLS, desc: 'Cerita (naratif)' }
+];
+const APP = id => APPS.find(a => a.id === id);
+const KINDN = { practice: 'Latihan', mock: 'Mock', review: 'Betulkan' };
+const kindOf = m => { m = String(m || ''); return m === 'mock' ? 'mock' : /review|mistake|betulkan/.test(m) ? 'review' : 'practice'; };
+
+/* ---------- read each app's own saved score row into one common shape ---------- */
+function norm(a, r) {
+  if (!r || typeof r !== 'object') return null;
+  let o;
+  if (a.id === 'imb') {
+    o = { cid: r.id, at: r.created_at, mode: r.mode, total: r.total, correct: r.score, pct: r.pct, al: r.al, dur: r.duration_sec,
+      items: (r.answers || []).map(x => ({ k: 'imb:' + x.q + ':' + x.blank, t: 'Latihan ' + String(x.q).split('-')[0], ok: x.ok ? 1 : 0 })) };
+  } else if (a.id === 'prb') {
+    o = { cid: r.client_id, at: r.finished_at, mode: r.mode, total: r.total, correct: r.correct, pct: r.score_pct, al: r.al, dur: r.duration_sec,
+      items: (r.details || []).map(x => ({ k: 'prb:' + x.id, t: x.jenis || 'Peribahasa', ok: x.ok ? 1 : 0 })) };
+  } else {
+    o = { cid: r.client_id, at: r.finished_at, mode: r.mode, total: r.total, correct: r.correct, pct: r.score_pct, al: r.al, dur: r.duration_sec,
+      items: (r.details || []).map(x => {
+        const mx = x.max != null ? x.max : x.x, ok = (x.m != null && mx != null) ? x.m >= mx : !!x.ok, c = x.cls != null ? x.cls : x.ty;
+        return { k: a.id + ':' + x.q, t: (a.map && a.map[c]) || String(c == null ? 'Lain-lain' : c), ok: ok ? 1 : 0 };
+      }) };
+  }
+  if (o.cid == null || !o.at || isNaN(new Date(o.at))) return null;
+  o.cid = String(o.cid); o.app = a.id; o.kind = kindOf(o.mode);
+  o.total = +o.total || o.items.length || 1; o.correct = +o.correct || 0;
+  o.pct = Math.round(+o.pct != null && !isNaN(+o.pct) ? +o.pct : (o.correct / o.total * 100));
+  o.al = +o.al || alOf(o.pct); o.dur = +o.dur || 0;
+  return o;
+}
+const exOf = it => { const p = String(it.k).split(':'); return (p[0] === 'prb' || p.length < 2) ? null : String(p[1]).split('-')[0]; };
+const qpush = it => { if (CLOUD && H.sess && !H.sess.local) H.q.push(it); };
+const cloudRow = o => ({ user_id: H.uid, app: o.app, client_id: o.cid, finished_at: new Date(o.at).toISOString(), mode: String(o.mode || ''), total: o.total, correct: o.correct, pct: o.pct, al: o.al, duration_sec: Math.round(o.dur), items: o.items, raw: o.raw || null });
+const fromCloud = r => ({ app: r.app, cid: String(r.client_id), at: r.finished_at, mode: r.mode, kind: kindOf(r.mode), total: r.total, correct: r.correct, pct: Math.round(+r.pct), al: r.al, dur: r.duration_sec || 0, items: Array.isArray(r.items) ? r.items : [], raw: r.raw || null });
+
+/* ---------- state ---------- */
+const H = { sess: null, uid: null, appUid: null, prof: null, att: new Map(), words: [], q: [], view: 'login', cur: null, run: null, mocks: [], plan: null, fails: 0, lockUntil: 0, parentOK: false, flushing: false, fc: null, dashApp: 'all', open: null, fs: LS.get('hub_fs', 100), cache: {}, ver: 0, sorted: null, lastMock: null };
+const K = { sess: 'hub_sess', last: 'hub_last', a: u => 'hub_a_' + u, q: u => 'hub_q_' + u, w: u => 'hub_w_' + u, p: u => 'hub_p_' + u, run: u => 'hub_run_' + u, plan: u => 'hub_plan_' + u };
+const list = () => { if (!H.sorted || H.sorted.v !== H.ver) { H.sorted = { v: H.ver, a: [...H.att.values()].sort((x, y) => new Date(x.at) - new Date(y.at)) }; } return H.sorted.a; };
+const ofApp = id => list().filter(a => a.app === id);
+function saveAll() {
+  if (!H.uid) return;
+  LS.set(K.a(H.uid), [...H.att.values()].map(o => { const c = Object.assign({}, o); delete c.raw; return c; }));
+  LS.set(K.q(H.uid), H.q); LS.set(K.w(H.uid), H.words); LS.set(K.p(H.uid), H.prof);
+}
+
+/* ---------- cloud (plain fetch to Supabase, no library) ---------- */
+async function http(path, o) {
+  o = o || {}; const c = new AbortController(), tm = setTimeout(() => c.abort(), 15000);
+  try {
+    const h = Object.assign({ apikey: KEY, 'Content-Type': 'application/json' }, o.token ? { Authorization: 'Bearer ' + o.token } : {}, o.headers || {});
+    const r = await fetch(SB + path, { method: o.method || 'GET', headers: h, body: o.body ? JSON.stringify(o.body) : undefined, signal: c.signal });
+    const t = await r.text(); let d = null; try { d = t ? JSON.parse(t) : null; } catch (e) { d = t; }
+    return { ok: r.ok, status: r.status, data: d };
+  } catch (e) { return { ok: false, status: 0, net: true }; } finally { clearTimeout(tm); }
+}
+function saveSess(d, name) {
+  H.sess = { access: d.access_token, refresh: d.refresh_token, exp: Date.now() / 1000 + (d.expires_in || 3600), uid: (d.user && d.user.id) || (H.sess && H.sess.uid), name: name || (H.sess && H.sess.name) };
+  LS.set(K.sess, H.sess);
+}
+async function refresh() {
+  if (!H.sess || !H.sess.refresh) return false;
+  const r = await http('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: H.sess.refresh } });
+  if (r.ok && r.data && r.data.access_token) { saveSess(r.data); return true; }
+  if (r.status === 400 || r.status === 401) { H.sess.expired = true; LS.set(K.sess, H.sess); }
+  return false;
+}
+async function rest(path, o) {
+  if (!CLOUD || !H.sess || H.sess.local || H.sess.expired) return { ok: false, status: 401, auth: true };
+  if (H.sess.exp - 60 < Date.now() / 1000 && !(await refresh())) return { ok: false, status: 401, auth: true };
+  let r = await http('/rest/v1/' + path, Object.assign({}, o, { token: H.sess.access }));
+  if (r.status === 401 && await refresh()) r = await http('/rest/v1/' + path, Object.assign({}, o, { token: H.sess.access }));
+  if (r.status === 401) r.auth = true;
+  return r;
+}
+function setSync() {
+  const el = $('pSync'); if (!el) return; const n = H.q.length; let t = '☁️ Disimpan', w = false;
+  if (!CLOUD || (H.sess && H.sess.local)) { t = '📱 Peranti ini sahaja'; w = true; }
+  else if (H.sess && H.sess.expired) { t = '🔒 Log masuk semula (' + n + ')'; w = true; }
+  else if (!navigator.onLine) { t = '📴 Luar talian' + (n ? ' · ' + n : ''); w = true; }
+  else if (n) { t = '⏳ ' + n + ' menunggu'; w = true; }
+  el.textContent = t; el.classList.toggle('warn', w);
+}
+async function flush() {
+  if (H.flushing || !CLOUD || !H.sess || H.sess.local || H.sess.expired || !navigator.onLine) { setSync(); return; }
+  H.flushing = true;
+  try {
+    while (H.q.length) {
+      const it = H.q[0]; let r;
+      if (it.t === 'att') r = await rest('hub_attempts?on_conflict=user_id,app,client_id', { method: 'POST', body: [it.row], headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' } });
+      else if (it.t === 'word') r = await rest('hub_words?on_conflict=user_id,word', { method: 'POST', body: [it.row], headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+      else if (it.t === 'prof') r = await rest('hub_profiles?on_conflict=user_id', { method: 'POST', body: [Object.assign({ user_id: H.uid }, it.row)], headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+      else { H.q.shift(); continue; }
+      if (r.ok) { H.q.shift(); saveAll(); }
+      else if (r.net || r.auth || r.status >= 500 || r.status === 429) break;
+      else { console.warn('hub: server refused one item', r.status, r.data); H.q.shift(); saveAll(); }
+    }
+  } finally { H.flushing = false; setSync(); }
+}
+function queueProf(patch) {
+  Object.assign(H.prof, patch); saveAll();
+  const ex = H.q.find(i => i.t === 'prof');
+  if (ex) Object.assign(ex.row, patch); else H.q.push({ t: 'prof', row: Object.assign({ display_name: H.prof.display_name }, patch) });
+  saveAll(); flush();
+}
+async function pullAll() {
+  if (!CLOUD || !H.sess || H.sess.local || H.sess.expired || !navigator.onLine) return false;
+  const pr = await rest('hub_profiles?select=*');
+  if (pr.ok && Array.isArray(pr.data) && pr.data[0]) { const pend = H.q.find(i => i.t === 'prof'); H.prof = Object.assign({}, pr.data[0], pend ? pend.row : {}); }
+  else if (pr.ok && H.prof) H.q.unshift({ t: 'prof', row: { display_name: H.prof.display_name, level: H.prof.level, daily_goal: H.prof.daily_goal || 10 } });
+  let all = [], fail = false;
+  for (let off = 0; off < 40000; off += 1000) {
+    const r = await rest('hub_attempts?select=*&order=finished_at.asc', { headers: { 'Range-Unit': 'items', Range: off + '-' + (off + 999) } });
+    if (!r.ok || !Array.isArray(r.data)) { fail = true; break; }
+    all = all.concat(r.data); if (r.data.length < 1000) break;
+  }
+  if (!fail) { all.forEach(r => { const o = fromCloud(r); if (APP(o.app)) H.att.set(o.app + '|' + o.cid, o); }); H.ver++; }
+  const wr = await rest('hub_words?select=*&order=created_at.asc');
+  if (wr.ok && Array.isArray(wr.data)) { const m = new Map(H.words.map(w => [w.word, w])); wr.data.forEach(w => { const l = m.get(w.word); m.set(w.word, { word: w.word, en: w.en, root: w.root, app: w.app, known: !!w.known || !!(l && l.known), at: w.created_at }); }); H.words = [...m.values()]; }
+  saveAll(); return !fail;
+}
+
+/* ---------- link to the apps: seed device-only session, read scores back ---------- */
+function seed(a) {
+  const u = H.appUid, name = H.prof.display_name;
+  try {
+    if (a.id === 'prb') {
+      localStorage.setItem(a.ses, JSON.stringify({ access_token: 'hub', refresh_token: '', expires_at: 4102444800, uid: u, name }));
+      const pk = 'prb_p_' + u, p = LS.get(pk, null) || { display_name: name, daily_goal: 10 }; p.level = H.prof.level || 'p5'; LS.set(pk, p);
+    } else localStorage.setItem(a.ses, JSON.stringify({ local: true, uid: u, name }));
+  } catch (e) {}
+}
+function collect() {
+  let n = 0; const u = H.appUid; if (!u) return 0;
+  APPS.forEach(a => {
+    let arr; try { arr = JSON.parse(localStorage.getItem(a.att + u) || '[]'); } catch (e) { arr = []; }
+    if (!Array.isArray(arr)) return;
+    arr.forEach(r => {
+      let o; try { o = norm(a, r); } catch (e) { o = null; }
+      if (!o) return; const key = a.id + '|' + o.cid; if (H.att.has(key)) return;
+      o.raw = r; H.att.set(key, o); qpush({ t: 'att', row: cloudRow(o) }); n++;
+    });
+  });
+  if (n) { H.ver++; saveAll(); onNew(); flush(); }
+  return n;
+}
+function restoreLocal() {
+  APPS.forEach(a => {
+    const key = a.att + H.appUid; let arr = []; try { arr = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+    if (!Array.isArray(arr)) arr = [];
+    const have = new Set(arr.map(r => String(a.id === 'imb' ? r.id : r.client_id))); let add = 0;
+    H.att.forEach(o => { if (o.app === a.id && o.raw && !have.has(o.cid)) { arr.push(o.raw); add++; } });
+    if (add) { try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {} }
+  });
+}
+async function appHtml(a) {
+  if (!H.cache[a.id]) {
+    const r = await fetch('apps/' + a.file, { cache: 'no-cache' });
+    if (!r.ok) throw new Error('missing');
+    H.cache[a.id] = await r.text();
+  }
+  /* switch the app's own cloud OFF inside the hub so it keeps scores on the device only; the hub copies them to the one shared account */
+  return H.cache[a.id].replace(/(SUPABASE_URL\s*:\s*)(["'])[^"']*\2/, '$1""').replace(/(SUPABASE_ANON_KEY\s*:\s*)(["'])[^"']*\2/, '$1""');
+}
+const AUTO = { review: ['[data-act="review"]', '[data-a="review"]', '[data-act="start"][data-v="betulkan"]'], mock: ['[data-act="mock"]', '[data-a="mock"]'] };
+function autoClick(doc, kind) {
+  let tries = 0;
+  const t = setInterval(() => {
+    tries++; let b = null;
+    for (const s of AUTO[kind]) { b = doc.querySelector(s); if (b) break; }
+    if (b) { clearInterval(t); b.click(); }
+    else if (tries > 20) { clearInterval(t); toast('Pilih "' + (kind === 'mock' ? 'Mock' : 'Betulkan') + '" di dalam aplikasi.'); }
+  }, 250);
+}
+/* tapped words in the apps' own dictionary pop-ups are saved to My Words */
+function watchWords(doc, a) {
+  let last = '';
+  const scan = () => {
+    for (const id of ['gkWM', 'wm', 'prbWM']) {
+      const b = doc.getElementById(id); if (!b || b.style.display !== 'flex') continue;
+      const lines = (b.innerText || '').split('\n').map(x => x.trim()).filter(Boolean); if (!lines.length) continue;
+      const word = lines[0].replace(/[^A-Za-z'-]/g, '').toLowerCase(); let en = '', root = '';
+      lines.forEach((l, i) => {
+        if (/^English:/i.test(l)) en = l.replace(/^English:\s*/i, '');
+        else if (/^Maksud \(English\)/i.test(l) && lines[i + 1]) en = lines[i + 1];
+        else if (/^Kata dasar:/i.test(l)) root = l.replace(/^Kata dasar:\s*/i, '');
+      });
+      if (!word || !en || /not in the dictionary|belum ada dalam kamus/i.test(en) || word + en === last) continue;
+      last = word + en; addWord(word, en, root, a.id);
+    }
+  };
+  try { new MutationObserver(() => { clearTimeout(scan.t); scan.t = setTimeout(scan, 250); }).observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] }); } catch (e) {}
+}
+function addWord(word, en, root, app) {
+  if (H.words.some(w => w.word === word)) return;
+  const w = { word, en, root: root || '', app, known: false, at: new Date().toISOString() }; H.words.push(w);
+  qpush({ t: 'word', row: { user_id: H.uid, word, en, root: root || '', app, known: false } }); saveAll(); flush(); setHdr();
+}
+async function openApp(id, opt) {
+  opt = opt || {}; const a = APP(id); if (!a) return;
+  collect(); seed(a); H.cur = a; H.autoKind = opt.auto || null;
+  $('main').style.display = 'none'; $('nav').style.display = 'none'; $('appwrap').style.display = 'flex'; H.view = 'app';
+  drawBar();
+  const fr = $('appfr'); fr.onload = null; fr.srcdoc = '<p style="font-family:sans-serif;padding:20px">Memuatkan…</p>';
+  try {
+    const html = await appHtml(a);
+    fr.onload = () => { try { const d = fr.contentDocument; if (!d || !d.body) return; watchWords(d, a); if (H.autoKind) { const k = H.autoKind; H.autoKind = null; autoClick(d, k); } } catch (e) {} };
+    fr.srcdoc = html;
+  } catch (e) {
+    fr.srcdoc = '<div style="font-family:sans-serif;padding:20px"><h3>Fail aplikasi tidak ditemui</h3><p>Pastikan fail <b>apps/' + esc(a.file) + '</b> ada di GitHub (lihat HOW_TO_SET_UP.md, Langkah 6).</p></div>';
+  }
+  clearInterval(openApp.tm); openApp.tm = setInterval(collect, 3000);
+}
+function closeApp() {
+  clearInterval(openApp.tm); collect(); H.cur = null;
+  $('appfr').srcdoc = ''; $('appwrap').style.display = 'none'; $('main').style.display = ''; $('nav').style.display = 'flex';
+  const goMock = H.run && H.run.parts.every(p => p.done); if (goMock) { H.run = null; LS.del(K.run(H.uid)); } show(goMock ? 'mock' : 'home');
+}
+function drawBar() {
+  const a = H.cur; if (!a) return; let ex = '';
+  if (H.run) {
+    const r = H.run, p = r.parts[r.cur], doneAll = r.parts.every(x => x.done);
+    ex = `<span class="chip amb">Mock gabungan ${r.cur + 1}/${r.parts.length}</span>` + (doneAll ? '<button class="btn pri" data-act="mockfinish">Lihat keputusan ➔</button>' : (p && p.done ? '<button class="btn pri" data-act="mocknext">Seterusnya ➔</button>' : ''));
+  }
+  $('appbar').innerHTML = `<button class="btn" data-act="closeapp">← Pusat</button><span class="t">${a.ico} ${esc(a.name)}</span>${ex}<span class="sub">Skor disimpan automatik</span>`;
+}
+
+/* ---------- statistics ---------- */
+const INT = [0, 1, 3, 7];
+function leit() {
+  const m = new Map();
+  list().forEach(a => a.items.forEach(it => {
+    let s = m.get(it.k); if (!s) { s = { app: a.app, box: 0, ever: false, last: a.at }; m.set(it.k, s); }
+    if (it.ok) { if (s.ever) s.box++; } else { s.ever = true; s.box = 0; }
+    s.last = a.at;
+  }));
+  return m;
+}
+function dueInfo() {
+  const r = {}; APPS.forEach(a => r[a.id] = { weak: 0, due: 0, fixed: 0 }); const now = Date.now();
+  leit().forEach(s => {
+    if (!s.ever) return; const o = r[s.app]; if (!o) return;
+    if (s.box >= 1) o.fixed++;
+    if (s.box >= 4) return;
+    if (s.box === 0) o.weak++;
+    if ((now - new Date(s.last)) / 864e5 >= INT[Math.min(s.box, 3)]) o.due++;
+  });
+  return r;
+}
+function appStat(id) {
+  const A = ofApp(id), n = A.length, last = A[n - 1], l3 = A.slice(-3);
+  return { n, best: n ? Math.max(...A.map(x => x.pct)) : 0, last, avg3: l3.length ? Math.round(l3.reduce((s, x) => s + x.pct, 0) / l3.length) : null, spark: A.slice(-10).map(x => x.pct), qs: A.reduce((s, x) => s + x.items.length, 0) };
+}
+function overall() {
+  const v = APPS.map(a => appStat(a.id).avg3).filter(x => x != null);
+  const pct = v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : null; return { pct, al: pct == null ? null : alOf(pct), apps: v.length };
+}
+function streak() {
+  const days = new Set(list().map(a => sgDay(a.at))); let d = new Date(sgDay(new Date()) + 'T00:00:00Z'), n = 0;
+  if (!days.has(d.toISOString().slice(0, 10))) d = new Date(d.getTime() - 864e5);
+  while (days.has(d.toISOString().slice(0, 10))) { n++; d = new Date(d.getTime() - 864e5); }
+  return n;
+}
+const todayQs = () => { const t = sgDay(new Date()); return list().filter(a => sgDay(a.at) === t).reduce((s, a) => s + a.items.length, 0); };
+const xp = () => list().reduce((s, a) => s + a.items.filter(i => i.ok).length, 0) * 10;
+function setHdr() { try { $('pStr').textContent = '🔥 ' + streak(); const x = xp(); $('pXp').textContent = '⭐ ' + x + ' XP · Lv ' + (1 + Math.floor(x / 200)); setSync(); } catch (e) {} }
+function badges() {
+  const A = list(), tot = A.reduce((s, a) => s + a.items.length, 0), st = streak(), big = A.filter(a => a.items.length >= 10), di = dueInfo(), fixed = Object.values(di).reduce((s, x) => s + x.fixed, 0);
+  return [
+    { i: '🌱', l: 'Langkah Pertama', d: 'Siap 1 percubaan', g: A.length >= 1 },
+    { i: '🔥', l: 'Streak 3 Hari', d: '3 hari berturut-turut', g: st >= 3 },
+    { i: '🌋', l: 'Streak 7 Hari', d: '7 hari berturut-turut', g: st >= 7 },
+    { i: '🏆', l: 'Streak 14 Hari', d: '14 hari berturut-turut', g: st >= 14 },
+    { i: '📚', l: '100 Soalan', d: 'Jawab 100 soalan', g: tot >= 100 },
+    { i: '🎓', l: '500 Soalan', d: 'Jawab 500 soalan', g: tot >= 500 },
+    { i: '🎯', l: 'Skor AL1', d: '90%+ (10 soalan ke atas)', g: big.some(a => a.pct >= 90) },
+    { i: '💯', l: 'Markah Penuh', d: '100% (10 soalan ke atas)', g: big.some(a => a.pct >= 100) },
+    { i: '🧭', l: 'Penjelajah', d: 'Cuba semua 7 bahagian', g: APPS.every(a => A.some(x => x.app === a.id)) },
+    { i: '🛠️', l: 'Pembaiki', d: '20 kesilapan sudah dibaiki', g: fixed >= 20 },
+    { i: '📝', l: 'Juara Mock', d: '3 ujian mock siap', g: A.filter(a => a.kind === 'mock').length >= 3 },
+    { i: '📒', l: 'Pengumpul Kata', d: '20 perkataan disimpan', g: H.words.length >= 20 }
+  ];
+}
+
+/* ---------- today's plan ---------- */
+function makePlan() {
+  const day = sgDay(new Date()), saved = LS.get(K.plan(H.uid), null);
+  if (saved && saved.day === day) return saved;
+  const di = dueInfo(), used = new Set(), tasks = [];
+  const add = (app, kind, txt) => { if (used.has(app) || tasks.length >= 3) return; used.add(app); tasks.push({ app, kind, txt }); };
+  APPS.slice().sort((a, b) => di[b.id].due - di[a.id].due).forEach(a => { if (di[a.id].due > 0 && tasks.length < 1) add(a.id, 'review', 'Betulkan ' + di[a.id].due + ' soalan yang perlu disemak: ' + a.name); });
+  const tried = APPS.filter(a => appStat(a.id).n > 0);
+  tried.sort((a, b) => appStat(a.id).avg3 - appStat(b.id).avg3).forEach(a => add(a.id, 'practice', 'Latih bahagian yang paling lemah: ' + a.name + ' (' + appStat(a.id).avg3 + '%)'));
+  APPS.filter(a => appStat(a.id).n === 0).forEach(a => add(a.id, 'practice', 'Cuba bahagian baharu: ' + a.name));
+  APPS.slice().sort((a, b) => new Date((appStat(a.id).last || { at: 0 }).at) - new Date((appStat(b.id).last || { at: 0 }).at)).forEach(a => add(a.id, 'practice', 'Ulang kaji: ' + a.name));
+  const p = { day, tasks: tasks.slice(0, 3), t0: Date.now() }; LS.set(K.plan(H.uid), p); return p;
+}
+const planDone = (t, p) => list().some(a => a.app === t.app && sgDay(a.at) === p.day && (t.kind !== 'review' || a.kind === 'review'));
+
+/* ---------- mock gabungan ---------- */
+function onNew() {
+  setHdr();
+  const r = H.run; if (!r) return;
+  let ch = false;
+  r.parts.forEach(p => {
+    if (p.done) return;
+    const hit = list().find(a => a.app === p.app && a.kind === 'mock' && new Date(a.at) >= new Date(r.start));
+    if (hit) { p.done = true; p.pct = hit.pct; p.al = hit.al; ch = true; toast('✅ ' + APP(p.app).name + ': ' + hit.pct + '% (AL' + hit.al + ' anggaran)'); }
+  });
+  if (ch) {
+    LS.set(K.run(H.uid), r);
+    if (r.parts.every(p => p.done)) {
+      const pct = Math.round(r.parts.reduce((s, p) => s + p.pct, 0) / r.parts.length);
+      const res = { at: new Date().toISOString(), start: r.start, parts: r.parts.map(p => ({ app: p.app, pct: p.pct, al: p.al })), pct, al: alOf(pct) };
+      H.mocks.push(res); H.lastMock = res; queueProf({ state: Object.assign({}, H.prof.state || {}, { mocks: H.mocks }) });
+    }
+    drawBar();
+  }
+}
+
+/* ---------- views ---------- */
+const V = () => $('main');
+function show(v) {
+  H.view = v; $('appwrap').style.display = 'none'; $('main').style.display = ''; $('nav').style.display = 'flex'; $('hdr').style.display = 'flex'; $('login').style.display = 'none';
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === v)); window.scrollTo(0, 0);
+  setHdr(); ({ home: rHome, dash: rDash, fix: rFix, mock: rMock, words: rWords, parent: rParent })[v]();
+}
+function topBar(t, s) { return `<div style="margin:2px 4px 12px"><div style="font-size:24px;font-weight:700;color:#312e81">${t}</div><div class="sub">${esc(H.prof.display_name)} · ${LVN[H.prof.level] || ''}${s ? ' · ' + s : ''}</div></div>`; }
+const spark = v => { if (!v.length) return ''; const W = 90, Hh = 26, x = i => v.length === 1 ? W / 2 : i * (W - 4) / (v.length - 1) + 2, y = p => Hh - 2 - (p / 100) * (Hh - 4); return `<svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" aria-hidden="true"><polyline fill="none" stroke="#6366f1" stroke-width="2" points="${v.map((p, i) => x(i) + ',' + y(p)).join(' ')}"/>${v.map((p, i) => `<circle cx="${x(i)}" cy="${y(p)}" r="2.2" fill="#6366f1"/>`).join('')}</svg>`; };
+
+function rHome() {
+  const goal = H.prof.daily_goal || 10, done = todayQs(), pc = Math.min(100, Math.round(done / goal * 100)), bd = badges(), got = bd.filter(b => b.g).length, di = dueInfo(), plan = makePlan(), ov = overall();
+  const nm = String(H.prof.display_name || '').split(/\s+/)[0] || 'Pelajar', dueAll = Object.values(di).reduce((s, x) => s + x.due, 0);
+  const tasks = plan.tasks.map((t, i) => { const d = planDone(t, plan), a = APP(t.app); return `<button class="task ${d ? 'done' : ''}" data-act="task" data-i="${i}"><span class="n">${d ? '✓' : i + 1}</span><span><b>${a.ico} ${esc(t.txt)}</b><br><span class="sub">${d ? 'Siap hari ini 🎉' : t.kind === 'review' ? 'Membuka mod Betulkan' : 'Ketuk untuk mula'}</span></span></button>`; }).join('');
+  V().innerHTML = `<div class="hero"><div><div class="hrow"><div class="mascot">🦉</div><div><div class="hi">Hai, ${esc(nm)}! 👋</div><div class="hs">Sedia belajar Bahasa Melayu hari ini?</div></div></div></div>
+    <div class="hside"><div class="ring" style="--p:${pc}"><div><b>${done}/${goal}</b><span>sasaran hari ini</span></div></div><div class="mini"><div>🔥 <b>${streak()}</b> hari berturut</div><div>🏅 <b>${got}/${bd.length}</b> lencana</div>${ov.pct != null ? `<div>🎯 Anggaran ${alChip(ov.al)}</div>` : ''}</div></div></div>
+  <div class="sec">Pelan Hari Ini</div><div class="card">${tasks}<div class="sub">Pelan dipilih daripada bahagian paling lemah dan soalan yang perlu disemak (${dueAll} hari ini).</div></div>
+  <div class="sec">7 Bahagian</div><div class="grid">${APPS.map(a => { const s = appStat(a.id), d = di[a.id]; return `<div class="tile" style="--c:${a.col}"><div class="ic">${a.ico}</div><div class="nm">${esc(a.name)}</div><div class="sub">${esc(a.desc)}</div>
+    <div style="margin:8px 0">${s.n ? `<span class="chip">${s.n} cubaan</span><span class="chip grn">Terkini ${s.last.pct}%</span>${d.due ? `<span class="chip amb">${d.due} semak</span>` : ''}${d.weak ? `<span class="chip red">${d.weak} lemah</span>` : ''}` : '<span class="chip amb">Belum dicuba</span>'}</div>
+    <button class="btn pri" style="background:${a.col};border-color:${a.col};box-shadow:0 3px 0 rgba(0,0,0,.3)" data-act="open" data-v="${a.id}">▶ ${s.n ? 'Sambung' : 'Mula'}</button>${d.weak ? `<button class="btn warn" data-act="openfix" data-v="${a.id}">🎯 Betulkan</button>` : ''}</div>`; }).join('')}</div>
+  <div class="sec">Lencana</div><div class="card"><div class="grid">${bd.map(b => `<div class="badge ${b.g ? '' : 'off'}"><b>${b.i}</b><div><div style="font-weight:600">${esc(b.l)}</div><div class="sub">${esc(b.d)}</div></div></div>`).join('')}</div></div>`;
+}
+
+function rDash() {
+  const ov = overall(), A = list(), mins = Math.round(A.reduce((s, a) => s + a.dur, 0) / 60), qs = A.reduce((s, a) => s + a.items.length, 0), di = dueInfo();
+  const f = H.dashApp, fa = f === 'all' ? A : A.filter(a => a.app === f);
+  /* weakness map: topic accuracy across all sections */
+  const tm = new Map(); A.forEach(a => a.items.forEach(it => { const k = a.app + '|' + it.t; let o = tm.get(k); if (!o) { o = { app: a.app, t: it.t, n: 0, ok: 0 }; tm.set(k, o); } o.n++; o.ok += it.ok ? 1 : 0; }));
+  const topics = [...tm.values()].filter(x => x.n >= 3).map(x => Object.assign(x, { p: Math.round(x.ok / x.n * 100) })).sort((a, b) => a.p - b.p || b.n - a.n);
+  const exm = new Map(); A.forEach(a => a.items.forEach(it => { const e = exOf(it); if (e == null) return; const k = a.app + '|' + e; let o = exm.get(k); if (!o) { o = { app: a.app, e, n: 0, ok: 0 }; exm.set(k, o); } o.n++; o.ok += it.ok ? 1 : 0; }));
+  const exs = [...exm.values()].filter(x => x.n >= 3).map(x => Object.assign(x, { p: Math.round(x.ok / x.n * 100) })).sort((a, b) => a.p - b.p).slice(0, 6);
+  const guess = A.filter(a => Date.now() - new Date(a.at) < 14 * 864e5 && a.items.length >= 4 && a.dur / a.items.length < 4 && a.pct < 70);
+  const bar = (r, lbl) => `<div style="margin-bottom:8px;font-size:13px"><div style="display:flex;justify-content:space-between;gap:8px"><span>${lbl}</span><span><b>${r.p}%</b> (${r.n})</span></div><div class="bar ${r.p < 60 ? 'red' : 'grn'}"><i style="width:${r.p}%"></i></div></div>`;
+  V().innerHTML = topBar('📊 Papan Pemuka') + `
+  <div class="card"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+    <div><div class="sub">Anggaran keseluruhan</div><div style="font-size:26px;font-weight:700">${ov.pct == null ? '-' : ov.pct + '%'} ${alChip(ov.al)}</div></div>
+    <div><div class="sub">Percubaan</div><div style="font-size:26px;font-weight:700">${A.length}</div></div>
+    <div><div class="sub">Soalan dijawab</div><div style="font-size:26px;font-weight:700">${qs}</div></div>
+    <div><div class="sub">Masa belajar</div><div style="font-size:26px;font-weight:700">${mins} min</div></div></div>
+    <ul class="ul"><li>AL ialah <b>anggaran sahaja</b> (purata 3 percubaan terkini setiap bahagian), bukan gred rasmi MOE / PSLE.</li>${(H.prof.level === 'p3' || H.prof.level === 'p4') ? '<li>Darjah 3 &amp; 4: untuk rujukan sahaja.</li>' : ''}<li>AL1 90%+ · AL2 85–89 · AL3 80–84 · AL4 75–79 · AL5 65–74 · AL6 45–64 · AL7 20–44 · AL8 bawah 20.</li></ul></div>
+  <div class="sec">Setiap Bahagian</div><div class="card"><table class="tbl"><tr><th>Bahagian</th><th>Cuba</th><th>Terbaik</th><th>AL</th><th>Trend</th><th>Lemah</th><th>Semak</th></tr>
+    ${APPS.map(a => { const s = appStat(a.id), d = di[a.id]; return `<tr class="click" data-act="dashapp" data-v="${a.id}"><td>${a.ico} ${esc(a.name)}</td><td>${s.n}</td><td>${s.n ? s.best + '%' : '-'}</td><td>${s.n ? alChip(s.last.al) : '-'}</td><td>${spark(s.spark)}</td><td>${d.weak || '-'}</td><td>${d.due || '-'}</td></tr>`; }).join('')}</table></div>
+  <div class="two"><div class="card"><div class="h">🎯 Topik paling lemah</div>${topics.length ? topics.slice(0, 8).map(r => bar(r, `${APP(r.app).ico} ${esc(r.t)} <span class="sub">· ${esc(APP(r.app).name)}</span>`)).join('') : '<div class="sub">Perlu sekurang-kurangnya 3 soalan setiap topik.</div>'}</div>
+  <div class="card"><div class="h">📌 Latihan paling lemah</div>${exs.length ? exs.map(r => bar(r, `${APP(r.app).ico} Latihan ${esc(r.e)} <span class="sub">· ${esc(APP(r.app).name)}</span>`)).join('') : '<div class="sub">Belum cukup data.</div>'}<div class="sub">Ulang latihan ini dalam aplikasi berkenaan.</div></div></div>
+  <div class="card"><div class="h">⚡ Semakan kelajuan</div>${guess.length ? `<span class="chip red">${guess.length} percubaan terlalu laju &amp; banyak salah (14 hari)</span><ul class="ul">${guess.slice(-4).reverse().map(a => `<li>${fmt(a.at)} · ${esc(APP(a.app).name)} · purata ${(a.dur / a.items.length).toFixed(1)}s/soalan · ${a.pct}%</li>`).join('')}</ul><div class="sub">Petua: baca soalan dahulu, jangan teka. Gunakan Brek Minda dalam aplikasi.</div>` : '<span class="chip grn">Tiada tanda menekan jawapan secara tergesa-gesa 👍</span>'}</div>
+  <div class="card"><div class="h">📈 Skor mengikut masa</div><div class="fl"><button class="btn ${f === 'all' ? 'sel' : ''}" data-act="dashapp" data-v="all">Semua</button>${APPS.map(a => `<button class="btn ${f === a.id ? 'sel' : ''}" data-act="dashapp" data-v="${a.id}">${a.ico}</button>`).join('')}</div>${fa.length ? trend(fa) : '<div class="sub">Belum ada percubaan.</div>'}</div>
+  <div class="card"><div class="h">Semua Percubaan ${f === 'all' ? '' : '– ' + esc(APP(f).name)}</div>${fa.length ? `<table class="tbl"><tr><th>Tarikh</th><th>Bahagian</th><th>Mod</th><th>Skor</th><th>AL</th><th>Masa</th></tr>${fa.slice(-60).reverse().map(a => { const id = a.app + '|' + a.cid; return `<tr class="click" data-act="det" data-v="${esc(id)}"><td>${fmt(a.at)}</td><td>${APP(a.app).ico}</td><td>${KINDN[a.kind]}</td><td>${a.correct}/${a.total} (${a.pct}%)</td><td>${alChip(a.al)}</td><td>${Math.round(a.dur / 60)}m</td></tr>${H.open === id ? `<tr><td colspan="6">${detail(a)}</td></tr>` : ''}`; }).join('')}</table>` : '<div class="sub">Tiada rekod.</div>'}</div>`;
+}
+function detail(a) {
+  const m = new Map(); a.items.forEach(i => { let o = m.get(i.t); if (!o) { o = { n: 0, ok: 0 }; m.set(i.t, o); } o.n++; o.ok += i.ok ? 1 : 0; });
+  return `<div class="sub" style="margin-bottom:4px">${esc(APP(a.app).name)} · ${KINDN[a.kind]} · mengikut topik:</div>` + [...m].map(([t, o]) => `<span class="chip ${o.ok === o.n ? 'grn' : o.ok / o.n < .6 ? 'red' : 'amb'}">${esc(t)} ${o.ok}/${o.n}</span>`).join('');
+}
+function trend(A) {
+  const W = 640, Hh = 210, L = 34, R = 12, T = 12, B = 24, m = A.slice(-40), x = i => L + (m.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (m.length - 1)), y = p => T + (100 - p) * (Hh - T - B) / 100;
+  let g = ''; [0, 25, 50, 75, 100].forEach(p => g += `<line x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}" stroke="#e2e8f0"/><text x="2" y="${y(p) + 4}" font-size="11" fill="#64748b">${p}%</text>`);
+  return `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;height:auto" role="img" aria-label="Graf skor">${g}<polyline fill="none" stroke="#6366f1" stroke-width="2.5" points="${m.map((a, i) => x(i) + ',' + y(a.pct)).join(' ')}"/>${m.map((a, i) => `<circle cx="${x(i)}" cy="${y(a.pct)}" r="5" fill="${APP(a.app).col}"><title>${fmt(a.at)} · ${APP(a.app).name} · ${a.pct}%</title></circle>`).join('')}<text x="${L}" y="${Hh - 6}" font-size="10" fill="#64748b">Lama</text><text x="${W - R}" y="${Hh - 6}" font-size="10" fill="#64748b" text-anchor="end">Terkini</text></svg><div class="sub">Warna bulatan = bahagian. Hanya 40 percubaan terkini.</div>`;
+}
+
+function rFix() {
+  const di = dueInfo(), totDue = Object.values(di).reduce((s, x) => s + x.due, 0), totWeak = Object.values(di).reduce((s, x) => s + x.weak, 0);
+  V().innerHTML = topBar('🎯 Betulkan Kelemahan') + `<div class="card"><div class="h">Semakan berjadual</div>
+    <div style="font-size:15px"><span class="chip red">${totWeak} soalan masih salah</span><span class="chip amb">${totDue} perlu disemak hari ini</span></div>
+    <ul class="ul"><li>Soalan yang salah akan disemak semula selepas <b>1, 3 dan 7 hari</b> selepas jawapan betul, sehingga betul 4 kali berturut-turut.</li><li>Butang <b>Betulkan</b> membuka mod Betulkan Kesilapan dalam aplikasi berkenaan.</li><li>Mod Betulkan dalam aplikasi mengulang <i>semua</i> soalan yang masih salah; angka "semak hari ini" ialah panduan keutamaan.</li></ul></div>
+    <div class="grid">${APPS.slice().sort((a, b) => di[b.id].due - di[a.id].due || di[b.id].weak - di[a.id].weak).map(a => { const d = di[a.id]; return `<div class="tile" style="--c:${a.col}"><div class="ic">${a.ico}</div><div class="nm">${esc(a.name)}</div><div style="margin:8px 0"><span class="chip red">${d.weak} lemah</span><span class="chip amb">${d.due} semak hari ini</span><span class="chip grn">${d.fixed} sudah dibaiki</span></div>${d.weak ? `<button class="btn pri" data-act="openfix" data-v="${a.id}">🎯 Betulkan sekarang</button>` : '<span class="sub">Tiada kesilapan 🎉</span>'}</div>`; }).join('')}</div>`;
+}
+
+function rMock() {
+  const r = H.run, lm = H.lastMock;
+  if (r && !r.parts.every(p => p.done)) {
+    V().innerHTML = topBar('📝 Mock Gabungan') + `<div class="card"><div class="h">Ujian sedang berjalan</div>${r.parts.map((p, i) => `<div class="task ${p.done ? 'done' : ''}" style="cursor:default"><span class="n">${p.done ? '✓' : i + 1}</span><span><b>${APP(p.app).ico} ${esc(APP(p.app).name)}</b><br><span class="sub">${p.done ? p.pct + '% · AL' + p.al + ' (anggaran)' : 'Belum siap'}</span></span></div>`).join('')}
+      <button class="btn pri" data-act="mockresume">▶ Sambung</button><button class="btn warn" data-act="mockdrop">Batalkan</button></div>`; return;
+  }
+  const di = dueInfo(), def = APPS.slice().sort((a, b) => (appStat(a.id).avg3 == null ? 101 : appStat(a.id).avg3) - (appStat(b.id).avg3 == null ? 101 : appStat(b.id).avg3)).slice(0, 3).map(a => a.id);
+  V().innerHTML = topBar('📝 Mock Gabungan') + (lm ? `<div class="card" style="text-align:center;background:#fefce8"><div class="h">Keputusan terkini</div><div style="font-size:38px;font-weight:800;color:#4f46e5">${lm.pct}% ${alChip(lm.al)}</div><div class="sub">Anggaran sahaja, bukan gred rasmi.</div><div style="margin-top:8px">${lm.parts.map(p => `<span class="chip">${APP(p.app).ico} ${p.pct}%</span>`).join('')}</div></div>` : '') +
+    `<div class="card"><div class="h">Buat ujian mock merentas bahagian</div><ul class="ul"><li>Pilih bahagian. Setiap bahagian membuka <b>Ujian Mock</b> aplikasinya (ada pemasa sendiri, kira-kira 15 minit).</li><li>Hub menggabungkan skor menjadi satu anggaran AL.</li><li>Disyorkan 3 bahagian sahaja satu masa. Jangan pilih semua 7 sekali gus.</li></ul>
+    <div class="fl">${APPS.map(a => `<button class="btn ${def.includes(a.id) ? 'sel' : ''}" data-act="mockpick" data-v="${a.id}">${a.ico} ${esc(a.name)}</button>`).join('')}</div>
+    <div class="sub" id="mockInfo"></div><button class="btn pri" data-act="mockstart">▶ Mula Mock Gabungan</button></div>
+    <div class="card"><div class="h">Sejarah Mock Gabungan</div>${H.mocks.length ? `<table class="tbl"><tr><th>Tarikh</th><th>Bahagian</th><th>Skor</th><th>AL</th></tr>${H.mocks.slice().reverse().map(m => `<tr><td>${fmt(m.at)}</td><td>${m.parts.map(p => APP(p.app).ico).join(' ')}</td><td>${m.pct}%</td><td>${alChip(m.al)}</td></tr>`).join('')}</table>` : '<div class="sub">Belum ada.</div>'}</div>`;
+  mockInfo();
+}
+function mockInfo() { const n = document.querySelectorAll('[data-act="mockpick"].sel').length, e = $('mockInfo'); if (e) e.textContent = n + ' bahagian dipilih · kira-kira ' + n * 15 + ' minit'; }
+
+function rWords() {
+  const W = H.words.slice().sort((a, b) => new Date(b.at) - new Date(a.at));
+  if (H.fc) {
+    const F = H.fc, w = H.words.find(x => x.word === F.deck[F.i]);
+    if (!w) { V().innerHTML = topBar('📒 Kata Saya') + `<div class="card"><div class="h">Selesai! 🎉</div><button class="btn pri" data-act="fcnew">Kad baharu</button><button class="btn" data-act="fcend">Senarai</button></div>`; return; }
+    V().innerHTML = topBar('📒 Kad Imbas Kata', 'Kad ' + (F.i + 1) + '/' + F.deck.length) + `<div class="card flip" data-act="fcflip">${F.flip ? `<div><b>${esc(w.word)}</b><div style="font-size:18px;margin-top:8px;color:#075985">${esc(w.en)}</div>${w.root ? `<div class="sub">Kata dasar: ${esc(w.root)}</div>` : ''}</div>` : `<div style="font-size:30px;font-weight:700">${esc(w.word)}</div><div class="sub">Ketuk untuk lihat maksud</div>`}</div>
+      <button class="btn" data-act="say" data-v="${esc(w.word)}">🔊 Sebut</button><button class="btn pri" data-act="fcknow">✅ Tahu</button><button class="btn warn" data-act="fcunk">🔁 Belum tahu</button><button class="btn" data-act="fcend">Tamat</button>`; return;
+  }
+  const unk = H.words.filter(w => !w.known);
+  V().innerHTML = topBar('📒 Kata Saya') + `<div class="card"><div class="h">${H.words.length} perkataan disimpan</div><ul class="ul"><li>Setiap perkataan yang diketik dalam kamus mini aplikasi disimpan di sini secara automatik.</li><li>Kad imbas hanya menggunakan perkataan yang belum diketahui.</li></ul>
+    <button class="btn pri" data-act="fcstart" ${unk.length ? '' : 'disabled'}>🃏 Kad Imbas (${unk.length})</button></div>
+    <div class="card">${W.length ? `<table class="tbl"><tr><th>Perkataan</th><th>Maksud</th><th>Bahagian</th><th></th></tr>${W.map(w => `<tr><td><b>${esc(w.word)}</b> <button class="btn" style="padding:0 6px" data-act="say" data-v="${esc(w.word)}">🔊</button></td><td>${esc(w.en)}${w.root ? `<div class="sub">dasar: ${esc(w.root)}</div>` : ''}</td><td>${APP(w.app) ? APP(w.app).ico : ''}</td><td><button class="btn ${w.known ? 'sel' : ''}" style="padding:2px 8px" data-act="wknow" data-v="${esc(w.word)}">${w.known ? '✅' : '○'}</button><button class="btn" style="padding:2px 8px" data-act="wdel" data-v="${esc(w.word)}">✕</button></td></tr>`).join('')}</table>` : '<div class="sub">Belum ada perkataan. Buka mana-mana aplikasi dan ketik satu perkataan dalam ayat.</div>'}</div>`;
+}
+
+async function rParent() {
+  const pr = H.prof || {};
+  if (!H.parentOK) {
+    V().innerHTML = topBar('👪 Ibu Bapa') + `<div class="card"><div class="h">${pr.parent_pin_hash ? 'Masukkan PIN ibu bapa' : 'Tetapkan PIN ibu bapa (4–6 digit)'}</div><input id="pp" class="in" type="password" inputmode="numeric" maxlength="6" placeholder="PIN ibu bapa" autocomplete="off">${pr.parent_pin_hash ? '' : '<input id="pp2" class="in" type="password" inputmode="numeric" maxlength="6" placeholder="Ulang PIN" autocomplete="off">'}<button class="btn pri" data-act="pplogin">${pr.parent_pin_hash ? 'Buka' : 'Simpan PIN'}</button><div id="pm" class="msg"></div><ul class="ul"><li>PIN ini berasingan daripada PIN murid.</li><li>Ia menghalang murid membuka eksport &amp; tetapan. Ia bukan keselamatan peringkat pelayan.</li></ul></div>`; return;
+  }
+  const A = list(), now = Date.now(), wk = A.filter(a => now - new Date(a.at) < 7 * 864e5), pw = A.filter(a => { const d = now - new Date(a.at); return d >= 7 * 864e5 && d < 14 * 864e5; }), di = dueInfo();
+  const days = new Set(wk.map(a => sgDay(a.at))).size, mins = Math.round(wk.reduce((s, a) => s + a.dur, 0) / 60), qs = wk.reduce((s, a) => s + a.items.length, 0);
+  const avg = x => x.length ? Math.round(x.reduce((s, a) => s + a.pct, 0) / x.length) : null;
+  const tm = new Map(); wk.forEach(a => a.items.forEach(it => { const k = a.app + '|' + it.t; let o = tm.get(k); if (!o) { o = { app: a.app, t: it.t, n: 0, ok: 0 }; tm.set(k, o); } o.n++; o.ok += it.ok; }));
+  const foc = [...tm.values()].filter(x => x.n >= 3).map(x => Object.assign(x, { p: Math.round(x.ok / x.n * 100) })).filter(x => x.p < 70).sort((a, b) => a.p - b.p).slice(0, 5);
+  V().innerHTML = topBar('👪 Ibu Bapa') + `<div class="card"><div class="h">Laporan Mingguan (7 hari lepas)</div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div><div class="sub">Hari belajar</div><b style="font-size:22px">${days}/7</b></div><div><div class="sub">Soalan</div><b style="font-size:22px">${qs}</b></div><div><div class="sub">Masa</div><b style="font-size:22px">${mins} min</b></div><div><div class="sub">Purata skor</div><b style="font-size:22px">${avg(wk) == null ? '-' : avg(wk) + '%'}</b>${avg(pw) != null && avg(wk) != null ? `<div class="sub">minggu lalu ${avg(pw)}%</div>` : ''}</div></div>
+    <table class="tbl" style="margin-top:8px"><tr><th>Bahagian</th><th>Minggu ini</th><th>Terkini</th><th>Lemah</th><th>Semak</th></tr>${APPS.map(a => { const w = wk.filter(x => x.app === a.id), s = appStat(a.id); return `<tr><td>${a.ico} ${esc(a.name)}</td><td>${w.length} cuba · ${avg(w) == null ? '-' : avg(w) + '%'}</td><td>${s.n ? alChip(s.last.al) : '-'}</td><td>${di[a.id].weak || '-'}</td><td>${di[a.id].due || '-'}</td></tr>`; }).join('')}</table>
+    <div class="h" style="margin-top:12px;font-size:15px">Topik yang perlu tumpuan</div>${foc.length ? `<ul class="ul">${foc.map(x => `<li>${APP(x.app).ico} ${esc(x.t)} – ${x.p}% (${x.n} soalan)</li>`).join('')}</ul>` : '<div class="sub">Tiada topik di bawah 70% minggu ini.</div>'}
+    <div class="sub" style="margin-top:8px">AL ialah anggaran sahaja, bukan gred rasmi.</div><button class="btn noprint" data-act="print">🖨️ Cetak laporan</button></div>
+  <div class="card noprint"><div class="h">Eksport &amp; Sandaran</div><button class="btn" data-act="csv">⬇ CSV percubaan</button><button class="btn pri" data-act="json">⬇ Sandaran JSON</button>
+    <div style="margin-top:8px"><label class="sub">Pulihkan daripada fail JSON:</label><input id="restore" type="file" accept=".json,application/json" class="in"></div><div id="pm" class="msg"></div>
+    <ul class="ul"><li>Pulihkan tidak menggandakan rekod. Simpan sandaran sebulan sekali.</li></ul></div>
+  <div class="card noprint"><div class="h">Tetapan</div><label class="sub">Tahap murid</label><select id="lvSel" class="in">${['p3', 'p4', 'p5', 'p6'].map(l => `<option value="${l}" ${l === pr.level ? 'selected' : ''}>${LVN[l]}</option>`).join('')}</select>
+    <label class="sub">Sasaran harian (soalan)</label><select id="goalSel" class="in">${[5, 10, 15, 20, 30, 50].map(g => `<option ${g === (pr.daily_goal || 10) ? 'selected' : ''}>${g}</option>`).join('')}</select><button class="btn" data-act="saveset">Simpan tetapan</button><button class="btn" data-act="ppchange">Tukar PIN ibu bapa</button><button class="btn" data-act="pplock">🔒 Kunci semula</button>
+    <ul class="ul"><li>Menunggu disimpan ke awan: <b>${H.q.length}</b></li><li>Data disimpan: nama pertama/nama panggilan, tahap, skor, jawapan dan perkataan sahaja.</li><li>Skor kekal pada peranti ini dan juga disalin ke akaun awan.</li></ul></div>`;
+}
+
+/* ---------- login ---------- */
+function showLogin(msg) {
+  H.view = 'login'; $('hdr').style.display = 'none'; $('nav').style.display = 'none'; $('main').innerHTML = ''; $('appwrap').style.display = 'none';
+  const L = $('login'); L.style.display = 'block';
+  L.innerHTML = `<div style="max-width:420px;margin:20px auto"><div class="card"><div style="font-size:42px;text-align:center">🦉</div><div class="h" style="text-align:center;font-size:22px">Pusat Bahasa Melayu</div><div class="sub" style="text-align:center;margin-bottom:10px">Satu log masuk untuk semua 7 latihan. Kemajuan disimpan.</div>
+  ${CLOUD ? '' : '<div class="msg err" style="display:block">Awan belum disambung (HUB_CONFIG kosong). Skor disimpan pada peranti ini sahaja.</div>'}
+  <label class="sub">Nama pertama / nama panggilan</label><input id="lName" class="in" maxlength="30" autocomplete="username" value="${esc(LS.get(K.last, ''))}">
+  <label class="sub">PIN (4–6 digit)</label><input id="lPin" class="in" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password">
+  <label class="sub">Tahap (untuk akaun baharu)</label><select id="lLv" class="in">${['p3', 'p4', 'p5', 'p6'].map(l => `<option value="${l}" ${l === 'p5' ? 'selected' : ''}>${LVN[l]}</option>`).join('')}</select>
+  ${CLOUD ? '<button class="btn pri" data-act="login">Log Masuk</button><button class="btn" data-act="signup">Daftar Akaun Baharu</button>' : ''}
+  <button class="btn ${CLOUD ? '' : 'pri'}" data-act="local">📱 Guna pada peranti ini sahaja</button>
+  <div id="lm" class="msg ${msg ? 'err' : ''}">${esc(msg || '')}</div>
+  <ul class="ul"><li>Guna nama pertama atau nama panggilan sahaja (PDPA).</li><li>Setiap murid ada nama &amp; PIN sendiri.</li></ul></div></div>`;
+}
+const lmsg = (t, ok) => { const m = $('lm'); if (m) { m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = t; } };
+async function auth(signup) {
+  const name = ($('lName').value || '').trim().replace(/\s+/g, ' '), pin = $('lPin').value.trim();
+  if (Date.now() < H.lockUntil) return lmsg('Terlalu banyak cubaan. Tunggu ' + Math.ceil((H.lockUntil - Date.now()) / 1000) + ' saat.');
+  if (!name || name.length > 30) return lmsg('Masukkan nama (1–30 aksara).');
+  if (!/^\d{4,6}$/.test(pin)) return lmsg('PIN mesti 4 hingga 6 digit.');
+  if (!navigator.onLine) return lmsg('Perlu internet untuk log masuk kali pertama pada peranti ini.');
+  lmsg('Sila tunggu…', true);
+  const body = { email: 'hub.' + slug(name) + '@hub-learner.app', password: 'hub-' + pin + '-sg' };
+  const r = await http(signup ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', { method: 'POST', body });
+  if (r.net) return lmsg('Tiada sambungan ke pelayan. Cuba lagi.');
+  if (!r.ok || !r.data || !r.data.access_token) {
+    if (signup) { const t = JSON.stringify(r.data || ''); if (/already|registered|exists/i.test(t)) return lmsg('Nama ini sudah didaftarkan. Tekan Log Masuk, atau guna nama lain.'); if (/confirm/i.test(t) || (r.ok && r.data && !r.data.access_token)) return lmsg('Akaun dibuat tetapi pengesahan emel masih aktif di Supabase. Matikan "Confirm email" (lihat HOW_TO_SET_UP.md).'); return lmsg('Pendaftaran gagal (' + r.status + ').'); }
+    if (r.status === 400 || r.status === 401) { H.fails++; if (H.fails >= 5) { H.lockUntil = Date.now() + 30000; H.fails = 0; return lmsg('Nama atau PIN salah. Terlalu banyak cubaan – tunggu 30 saat.'); } return lmsg('Nama atau PIN salah. Cuba lagi.'); }
+    return lmsg('Log masuk gagal (' + r.status + ').');
+  }
+  H.fails = 0; LS.set(K.last, name); saveSess(r.data, name); await enter(name, signup ? $('lLv').value : null);
+}
+async function enter(name, newLevel) {
+  H.uid = H.sess.uid; H.att = new Map(); H.ver++;
+  (LS.get(K.a(H.uid), []) || []).forEach(o => { if (o && o.app && APP(o.app)) H.att.set(o.app + '|' + o.cid, o); });
+  H.q = LS.get(K.q(H.uid), []) || []; H.words = LS.get(K.w(H.uid), []) || []; H.prof = LS.get(K.p(H.uid), null); H.run = LS.get(K.run(H.uid), null); H.fc = null; H.parentOK = false;
+  if (newLevel && !H.prof) { H.prof = { display_name: name, level: newLevel, daily_goal: 10, parent_pin_hash: null, state: {} }; H.q.unshift({ t: 'prof', row: { display_name: name, level: newLevel, daily_goal: 10 } }); }
+  await pullAll();
+  if (!H.prof) H.prof = { display_name: name || (H.sess && H.sess.name) || 'Murid', level: 'p5', daily_goal: 10, parent_pin_hash: null, state: {} };
+  H.mocks = (H.prof.state && H.prof.state.mocks) || []; H.lastMock = H.mocks[H.mocks.length - 1] || null;
+  H.appUid = 'local_' + slug(H.prof.display_name); saveAll();
+  restoreLocal(); collect(); flush(); show('home');
+}
+function logout() {
+  if (H.q.length && CLOUD && H.sess && !H.sess.local && !confirm('Ada ' + H.q.length + ' rekod belum disimpan ke awan. Ia kekal pada peranti ini dan dihantar apabila log masuk semula dengan internet. Teruskan log keluar?')) return;
+  clearInterval(openApp.tm); LS.del(K.sess); H.sess = null; H.uid = null; H.prof = null; H.att = new Map(); H.q = []; H.run = null; showLogin();
+}
+
+/* ---------- actions ---------- */
+const csvCell = v => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+const pmsg = (t, ok) => { const m = $('pm'); if (m) { m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = t; } };
+const safeName = () => String(H.prof.display_name).replace(/[^A-Za-z0-9]/g, '') || 'murid';
+function applyFS() { document.documentElement.style.fontSize = H.fs + '%'; }
+function startRun(ids) {
+  H.run = { id: uuid(), start: Date.now(), cur: 0, parts: ids.map(a => ({ app: a, done: false })) }; LS.set(K.run(H.uid), H.run); H.lastMock = null; openApp(ids[0], { auto: 'mock' });
+}
+const ACT = {
+  login: () => auth(false), signup: () => auth(true),
+  local() { const name = ($('lName').value || '').trim().replace(/\s+/g, ' ') || 'Murid'; LS.set(K.last, name); H.sess = { local: true, uid: 'local_' + slug(name), name }; LS.set(K.sess, H.sess); enter(name, $('lLv').value); },
+  logout,
+  fsup() { H.fs = Math.min(150, H.fs + 10); LS.set('hub_fs', H.fs); applyFS(); }, fsdn() { H.fs = Math.max(80, H.fs - 10); LS.set('hub_fs', H.fs); applyFS(); },
+  open(el) { openApp(el.dataset.v); },
+  openfix(el) { openApp(el.dataset.v, { auto: 'review' }); },
+  closeapp: closeApp,
+  task(el) { const t = makePlan().tasks[+el.dataset.i]; if (t) openApp(t.app, { auto: t.kind === 'review' ? 'review' : null }); },
+  dashapp(el) { H.dashApp = el.dataset.v; H.open = null; rDash(); },
+  det(el) { H.open = H.open === el.dataset.v ? null : el.dataset.v; rDash(); },
+  mockpick(el) { el.classList.toggle('sel'); mockInfo(); },
+  mockstart() { const ids = [...document.querySelectorAll('[data-act="mockpick"].sel')].map(b => b.dataset.v); if (!ids.length) return toast('Pilih sekurang-kurangnya 1 bahagian'); startRun(ids); },
+  mockresume() { const r = H.run; if (!r) return; let i = r.parts.findIndex(p => !p.done); if (i < 0) i = r.parts.length - 1; r.cur = i; openApp(r.parts[i].app, { auto: 'mock' }); },
+  mockdrop() { if (confirm('Batalkan mock gabungan yang sedang berjalan?')) { H.run = null; LS.del(K.run(H.uid)); rMock(); } },
+  mocknext() { const r = H.run; if (!r) return; const i = r.parts.findIndex(p => !p.done); if (i < 0) return ACT.mockfinish(); r.cur = i; LS.set(K.run(H.uid), r); openApp(r.parts[i].app, { auto: 'mock' }); },
+  mockfinish() { clearInterval(openApp.tm); $('appfr').srcdoc = ''; H.run = null; LS.del(K.run(H.uid)); H.cur = null; show('mock'); },
+  say(el) { try { const u = new SpeechSynthesisUtterance(el.dataset.v); u.lang = 'ms-MY'; u.rate = .9; const v = speechSynthesis.getVoices().find(v => /^(ms|id)/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} },
+  fcstart() { H.fc = { deck: shuffle(H.words.filter(w => !w.known).map(w => w.word)), i: 0, flip: false, unk: [] }; rWords(); },
+  fcflip() { H.fc.flip = !H.fc.flip; rWords(); },
+  fcknow() { const w = H.words.find(x => x.word === H.fc.deck[H.fc.i]); if (w) { w.known = true; qpush({ t: 'word', row: { user_id: H.uid, word: w.word, en: w.en, root: w.root, app: w.app, known: true } }); saveAll(); flush(); } H.fc.i++; H.fc.flip = false; rWords(); },
+  fcunk() { H.fc.i++; H.fc.flip = false; rWords(); },
+  fcnew() { ACT.fcstart(); }, fcend() { H.fc = null; rWords(); },
+  wknow(el) { const w = H.words.find(x => x.word === el.dataset.v); if (w) { w.known = !w.known; qpush({ t: 'word', row: { user_id: H.uid, word: w.word, en: w.en, root: w.root, app: w.app, known: w.known } }); saveAll(); flush(); rWords(); } },
+  async wdel(el) { const w = el.dataset.v; if (!confirm('Padam "' + w + '" daripada Kata Saya?')) return; H.words = H.words.filter(x => x.word !== w); H.q = H.q.filter(i => !(i.t === 'word' && i.row.word === w)); saveAll(); rWords(); await rest('hub_words?word=eq.' + encodeURIComponent(w), { method: 'DELETE' }); },
+  async pplogin() {
+    const pin = ($('pp').value || '').trim(); if (!/^\d{4,6}$/.test(pin)) return pmsg('PIN mesti 4–6 digit.');
+    const h = await sha('hub-parent:' + H.uid + ':' + pin);
+    if (H.prof.parent_pin_hash) { if (h !== H.prof.parent_pin_hash) return pmsg('PIN ibu bapa salah.'); H.parentOK = true; return rParent(); }
+    if (pin !== ($('pp2').value || '').trim()) return pmsg('PIN tidak sama.');
+    queueProf({ parent_pin_hash: h }); H.parentOK = true; rParent();
+  },
+  pplock() { H.parentOK = false; rParent(); },
+  ppchange() { if (confirm('Tetapkan PIN ibu bapa baharu?')) { H.prof.parent_pin_hash = null; H.parentOK = false; queueProf({ parent_pin_hash: null }); rParent(); } },
+  saveset() { const lv = $('lvSel').value; queueProf({ daily_goal: +$('goalSel').value || 10, level: lv }); pmsg('Tetapan disimpan.', true); },
+  print() { window.print(); },
+  csv() { const h = ['tarikh', 'bahagian', 'mod', 'jumlah', 'betul', 'peratus', 'AL_anggaran', 'masa_saat']; const rows = list().map(a => [a.at, APP(a.app).name, a.mode, a.total, a.correct, a.pct, a.al, a.dur]); download('bahasa_melayu_' + safeName() + '_percubaan.csv', '﻿' + [h].concat(rows).map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv'); },
+  json() { download('bahasa_melayu_' + safeName() + '_sandaran_' + sgDay(new Date()) + '.json', JSON.stringify({ app: 'hub', version: 1, exported_at: new Date().toISOString(), profile: { display_name: H.prof.display_name, level: H.prof.level, daily_goal: H.prof.daily_goal }, attempts: list(), words: H.words, mocks: H.mocks }), 'application/json'); pmsg('Sandaran dimuat turun.', true); }
+};
+async function restoreFile(file) {
+  try {
+    if (file.size > 30e6) return pmsg('Fail terlalu besar.');
+    const j = JSON.parse(await file.text()); if (!j || j.app !== 'hub' || !Array.isArray(j.attempts)) return pmsg('Ini bukan fail sandaran hub ini.');
+    let add = 0, skip = 0;
+    j.attempts.forEach(o => {
+      if (!o || !APP(o.app) || !o.cid || !o.at || isNaN(new Date(o.at)) || !Array.isArray(o.items) || !(+o.total >= 1)) { skip++; return; }
+      const key = o.app + '|' + o.cid; if (H.att.has(key)) return;
+      const c = { app: o.app, cid: String(o.cid).slice(0, 80), at: new Date(o.at).toISOString(), mode: String(o.mode || '').slice(0, 20), kind: kindOf(o.mode), total: Math.round(+o.total), correct: Math.round(+o.correct) || 0, pct: Math.round(+o.pct) || 0, al: +o.al || alOf(+o.pct || 0), dur: Math.round(+o.dur) || 0, items: o.items.slice(0, 300).map(i => ({ k: String(i.k).slice(0, 60), t: String(i.t).slice(0, 60), ok: i.ok ? 1 : 0 })), raw: o.raw || null };
+      H.att.set(key, c); qpush({ t: 'att', row: cloudRow(c) }); add++;
+    });
+    (Array.isArray(j.words) ? j.words : []).forEach(w => { if (w && w.word && !H.words.some(x => x.word === w.word)) { H.words.push({ word: String(w.word).slice(0, 40), en: String(w.en || '').slice(0, 200), root: String(w.root || '').slice(0, 40), app: w.app, known: !!w.known, at: w.at || new Date().toISOString() }); qpush({ t: 'word', row: { user_id: H.uid, word: String(w.word).slice(0, 40), en: String(w.en || '').slice(0, 200), root: String(w.root || '').slice(0, 40), app: w.app, known: !!w.known } }); } });
+    H.ver++; saveAll(); restoreLocal(); flush(); setHdr();
+    pmsg('Dipulihkan: ' + add + ' rekod baharu' + (skip ? ', ' + skip + ' dilangkau (tidak sah)' : '') + '.', true);
+  } catch (e) { pmsg('Fail tidak dapat dibaca.'); }
+}
+
+/* ---------- boot ---------- */
+function mount() {
+  document.body.addEventListener('click', e => {
+    const g = e.target.closest('#nav [data-go]'); if (g) { H.fc = null; return show(g.dataset.go); }
+    const a = e.target.closest('[data-act]'); if (a && ACT[a.dataset.act]) { try { ACT[a.dataset.act](a, e); } catch (er) { console.error(er); } }
+  });
+  document.body.addEventListener('change', e => { if (e.target.id === 'restore' && e.target.files[0]) restoreFile(e.target.files[0]); });
+  document.body.addEventListener('keydown', e => { if (e.key === 'Enter' && H.view === 'login') (CLOUD ? ACT.login : ACT.local)(); });
+  window.addEventListener('online', () => { setSync(); flush(); }); window.addEventListener('offline', setSync);
+  window.addEventListener('storage', () => { if (H.uid) collect(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && H.uid) { collect(); flush(); } });
+  setInterval(() => { if (H.q.length) flush(); }, 30000);
+  applyFS();
+  const ss = LS.get(K.sess, null);
+  if (ss && ss.uid && !ss.expired) { H.sess = ss; enter(ss.name, null); }
+  else if (ss && ss.expired) { showLogin('Sesi tamat. Sila log masuk semula (rekod belum disimpan kekal pada peranti).'); }
+  else showLogin();
+}
+mount();
+window.__HUB = H;
+})();
+</script>
+</body>
+</html>
